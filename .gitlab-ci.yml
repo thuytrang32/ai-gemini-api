@@ -26,9 +26,13 @@ lint:
 
 secret-scan:
   stage: validate
-  image: zricethezav/gitleaks:latest
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
   script:
+    - gitleaks version
     - gitleaks detect --source . --no-git --redact
+
 
 unit-and-e2e:
   stage: test
