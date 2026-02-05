@@ -1,0 +1,32 @@
+{
+  "name": "ai-gemini-api",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "To make it easy for you to get started with GitLab, here's a list of recommended next steps.",
+  "main": "src/index.js",
+  "scripts": {
+  "start": "node src/index.js",
+  "lint": "eslint src --max-warnings=0",
+  "test": "vitest run"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://gitlab.com/thuytrang32/ai-gemini-api.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://gitlab.com/thuytrang32/ai-gemini-api/issues"
+  },
+  "homepage": "https://gitlab.com/thuytrang32/ai-gemini-api#readme",
+  "dependencies": {
+    "@google/genai": "^1.40.0",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.2",
+    "supertest": "^7.2.2",
+    "vitest": "^4.0.18"
+  }
+}

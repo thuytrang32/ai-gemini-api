@@ -1,0 +1,63 @@
+stages:
+  - validate
+  - test
+  - build
+  - release
+
+image: node:20
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+    - node_modules/
+
+install:
+  stage: .pre
+  script:
+    - npm ci --cache .npm --prefer-offline
+
+lint:
+  stage: validate
+  script:
+    - npm run lint
+
+secret-scan:
+  stage: validate
+  image: zricethezav/gitleaks:latest
+  script:
+    - gitleaks detect --source . --no-git --redact
+
+unit-and-e2e:
+  stage: test
+  script:
+    - npm test
+
+build-image:
+  stage: build
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build --platform=linux/amd64 -t $IMAGE_TAG -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $CI_REGISTRY_IMAGE --all-tags
+
+release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+    - when: never
+  script:
+    - echo "Release created by GitLab Release CLI"
+  release:
+    name: "Release v$CI_PIPELINE_IID"
+    description: "Automated release from pipeline"
+    tag_name: "v$CI_PIPELINE_IID"
+    ref: "$CI_COMMIT_SHA"
